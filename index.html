@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroSum AI — Next-Gen Text Summarizer</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        neon: {
+                            indigo: '#6366f1',
+                            cyan: '#06b6d4',
+                            violet: '#8b5cf6',
+                            pink: '#ec4899',
+                        },
+                        cyber: {
+                            bg: '#07090f',
+                            card: 'rgba(15, 23, 42, 0.65)',
+                            border: 'rgba(148, 163, 184, 0.14)',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'spin-slow': 'spin 8s linear infinite',
+                        'glow-pulse': 'glowPulse 2.8s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        glowPulse: {
+                            '0%': { boxShadow: '0 0 15px rgba(99, 102, 241, 0.35), 0 0 30px rgba(6, 182, 212, 0.15)' },
+                            '100%': { boxShadow: '0 0 28px rgba(139, 92, 246, 0.55), 0 0 50px rgba(6, 182, 212, 0.3)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar for sleek cyber aesthetic */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.35);
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb:hover {
+            background: rgba(6, 182, 212, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.35);
+            border-radius: 9999px;
+        }
+
+        /* Glassmorphism panels */
+        .glass-panel {
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.25s ease;
+        }
+
+        .dark .glass-panel {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.72), rgba(10, 14, 26, 0.82));
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+        }
+
+        html:not(.dark) .glass-panel {
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(15, 23, 42, 0.09);
+            box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.1), inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+        }
+
+        /* Gradient text shimmer */
+        .text-gradient {
+            background: linear-gradient(120deg, #6366f1, #06b6d4, #8b5cf6, #ec4899);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientFlow 6s ease infinite;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Animated Neural Orb Loader */
+        .ai-orb {
+            position: relative;
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #06b6d4, #6366f1 55%, #8b5cf6 100%);
+            box-shadow: 0 0 35px rgba(6, 182, 212, 0.6), 0 0 70px rgba(139, 92, 246, 0.45);
+            animation: orbBreath 1.8s ease-in-out infinite alternate;
+        }
+        .ai-orb::before, .ai-orb::after {
+            content: '';
+            position: absolute;
+            inset: -12px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: #06b6d4;
+            border-bottom-color: #8b5cf6;
+            animation: spin 1.6s linear infinite;
+        }
+        .ai-orb::after {
+            inset: -22px;
+            border-left-color: #6366f1;
+            border-right-color: #ec4899;
+            animation: spin 2.6s linear infinite reverse;
+        }
+        @keyframes orbBreath {
+            0% { transform: scale(0.92); filter: brightness(1); }
+            100% { transform: scale(1.08); filter: brightness(1.3); }
+        }
+
+        /* Typewriter cursor */
+        .typing-cursor::after {
+            content: '▋';
+            display: inline-block;
+            color: #06b6d4;
+            margin-left: 2px;
+            animation: blink 0.85s steps(2, start) infinite;
+        }
+        @keyframes blink {
+            to { visibility: hidden; }
+        }
+
+        /* Custom Range Slider */
+        input[type="range"].cyber-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #6366f1, #06b6d4, #8b5cf6);
+            outline: none;
+        }
+        input[type="range"].cyber-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #6366f1;
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.8);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].cyber-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Staggered fade-in animation */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(18px);
+            animation: fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Voice visualizer bars */
+        .voice-bar {
+            width: 3px;
+            border-radius: 9999px;
+            background: #06b6d4;
+            animation: voiceWave 0.9s ease-in-out infinite alternate;
+        }
+        @keyframes voiceWave {
+            0% { height: 4px; }
+            100% { height: 18px; }
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased bg-slate-100 text-slate-900 dark:bg-[#07090f] dark:text-slate-100 transition-colors duration-300 overflow-x-hidden selection:bg-indigo-500/30 selection:text-cyan-200">
+
+    <!-- Animated HTML5 Neural Network Canvas Background -->
+    <canvas id="neuralCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-70 dark:opacity-90"></canvas>
+
+    <!-- Ambient Radial Glow Orbs -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full bg-indigo-600/20 blur-[130px] animate-pulse-slow"></div>
+        <div class="absolute top-1/3 -right-32 w-[460px] h-[460px] rounded-full bg-cyan-500/15 blur-[130px] animate-pulse-slow" style="animation-delay: 1.5s;"></div>
+        <div class="absolute -bottom-32 left-1/3 w-[480px] h-[480px] rounded-full bg-violet-600/15 blur-[140px] animate-pulse-slow" style="animation-delay: 2.8s;"></div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="relative z-10 min-h-screen flex flex-col">
+
+        <!-- Header / Navbar -->
+        <header class="sticky top-0 z-30 glass-panel border-b border-slate-200/60 dark:border-slate-800/70">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between py-3">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-3 group cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                    <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-cyan-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+                        <span class="absolute -top-1 -right-1 flex h-3 w-3">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-cyan-400 border-2 border-slate-900"></span>
+                        </span>
+                    </div>
+                    <div>
+                        <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight leading-none">
+                            NeuroSum <span class="text-gradient">AI</span>
+                        </h1>
+                        <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 tracking-wide">NEURAL DISTILLATION ENGINE</p>
+                    </div>
+                </div>
+
+                <!-- Right Nav Controls -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Shortcut Hint Pill (Desktop) -->
+                    <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-200/70 dark:bg-slate-800/70 border border-slate-300/60 dark:border-slate-700/60 text-xs font-mono text-slate-600 dark:text-slate-300">
+                        <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 shadow-sm text-[10px]">Ctrl</kbd>
+                        <span>+</span>
+                        <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 shadow-sm text-[10px]">Enter</kbd>
+                        <span class="ml-1 text-slate-400">to summarize</span>
+                    </div>
+
+                    <!-- History Drawer Button -->
+                    <button id="openHistoryBtn" class="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium bg-slate-200/80 dark:bg-slate-800/70 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-cyan-300 border border-slate-300/70 dark:border-slate-700/70 transition-all active:scale-95">
+                        <i data-lucide="history" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">History</span>
+                        <span id="historyBadge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-indigo-500 text-white">0</span>
+                    </button>
+
+                    <!-- Light/Dark Theme Toggle -->
+                    <button id="themeToggleBtn" aria-label="Toggle theme" class="p-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800/70 hover:bg-indigo-500/15 hover:text-indigo-500 dark:hover:text-cyan-300 border border-slate-300/70 dark:border-slate-700/70 transition-all active:scale-95">
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                        <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+            <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-10 fade-up">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-600 dark:text-cyan-300 text-xs font-medium mb-4">
+                    <i data-lucide="cpu" class="w-3.5 h-3.5 animate-pulse"></i>
+                    <span>TF-IDF + Heuristic Extractive AI Engine • 100% Client-Side Privacy</span>
+                </div>
+                <h2 class="font-display font-bold text-3xl sm:text-5xl tracking-tight leading-tight">
+                    Distill Noise into <span class="text-gradient">Pure Insight</span>
+                </h2>
+                <p class="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
+                    Transform lengthy articles, research papers, and business reports into crisp, structured summaries in milliseconds — with zero data leaving your browser.
+                </p>
+            </div>
+
+            <!-- Main Workspace Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- LEFT COLUMN: Input & Controls (7 cols on lg) -->
+                <section class="lg:col-span-7 flex flex-col gap-5 fade-up delay-100">
+
+                    <!-- Input Card -->
+                    <div class="glass-panel rounded-2xl p-4 sm:p-6 flex flex-col gap-4 relative overflow-hidden group">
+                        <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-indigo-500 via-cyan-400 to-violet-500 opacity-75"></div>
+
+                        <!-- Top Bar: Label + Sample Buttons -->
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="file-text" class="w-4 h-4 text-indigo-500 dark:text-cyan-400"></i>
+                                <span class="font-display font-semibold text-sm sm:text-base">Source Content</span>
+                            </div>
+
+                            <!-- Sample Text Pills -->
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mr-1 hidden sm:inline">TRY:</span>
+                                <button onclick="loadSample('tech')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-500/10 hover:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 transition-all active:scale-95">
+                                    Tech News
+                                </button>
+                                <button onclick="loadSample('history')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-cyan-500/10 hover:bg-cyan-500/25 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 transition-all active:scale-95">
+                                    History
+                                </button>
+                                <button onclick="loadSample('business')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-violet-500/10 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 border border-violet-500/20 transition-all active:scale-95">
+                                    Business
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Textarea -->
+                        <div class="relative">
+                            <textarea
+                                id="inputText"
+                                rows="10"
+                                placeholder="Paste your article, essay, email thread, or research paper here... Or click one of the sample buttons above to test NeuroSum AI instantly."
+                                class="w-full rounded-xl p-4 bg-white/70 dark:bg-slate-950/65 border border-slate-300/70 dark:border-slate-800 focus:border-indigo-500 dark:focus:border-cyan-400 focus:ring-2 focus:ring-indigo-500/20 dark:focus:ring-cyan-400/20 outline-none text-sm sm:text-[15px] leading-relaxed resize-y min-h-[220px] transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                            ></textarea>
+
+                            <!-- Quick Clear Button inside textarea -->
+                            <button id="clearInputBtn" title="Clear text" class="hidden absolute top-3 right-3 p-1.5 rounded-lg bg-slate-200/90 dark:bg-slate-800/90 hover:bg-rose-500/20 hover:text-rose-500 text-slate-500 transition-all">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+
+                        <!-- Live Text Statistics Bar -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs font-mono text-slate-500 dark:text-slate-400">
+                            <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+                                <span class="flex items-center gap-1.5">
+                                    <i data-lucide="type" class="w-3.5 h-3.5 text-indigo-400"></i>
+                                    <strong id="charCount" class="text-slate-700 dark:text-slate-200">0</strong> chars
+                                </span>
+                                <span class="flex items-center gap-1.5">
+                                    <i data-lucide="align-left" class="w-3.5 h-3.5 text-cyan-400"></i>
+                                    <strong id="wordCount" class="text-slate-700 dark:text-slate-200">0</strong> words
+                                </span>
+                                <span class="flex items-center gap-1.5">
+                                    <i data-lucide="clock" class="w-3.5 h-3.5 text-violet-400"></i>
+                                    <strong id="readTime" class="text-slate-700 dark:text-slate-200">0 sec</strong> read
+                                </span>
+                            </div>
+                            <span id="sentenceCountLabel" class="text-[11px] px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800/70">0 sentences</span>
+                        </div>
+                    </div>
+
+                    <!-- Summarization Controls Card -->
+                    <div class="glass-panel rounded-2xl p-4 sm:p-6 flex flex-col gap-5">
+                        <!-- Length Slider -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2.5">
+                                <label class="text-sm font-display font-semibold flex items-center gap-2">
+                                    <i data-lucide="sliders" class="w-4 h-4 text-cyan-500"></i>
+                                    Summary Length
+                                </label>
+                                <span id="lengthLabel" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-cyan-300 border border-indigo-500/25">
+                                    Medium (~35%)
+                                </span>
+                            </div>
+                            <input id="lengthSlider" type="range" min="1" max="3" step="1" value="2" class="w-full cyber-slider cursor-pointer">
+                            <div class="flex justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-1.5">
+                                <span>Short</span>
+                                <span>Medium</span>
+                                <span>Detailed</span>
+                            </div>
+                        </div>
+
+                        <!-- Format & Tone Selectors -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Format Selector -->
+                            <div>
+                                <label class="block text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Output Format</label>
+                                <div class="grid grid-cols-2 gap-2" id="formatGroup">
+                                    <button type="button" data-value="paragraph" class="format-btn active-pill px-3 py-2 rounded-xl text-xs font-medium border transition-all flex items-center justify-center gap-1.5">
+                                        <i data-lucide="pilcrow" class="w-3.5 h-3.5"></i> Paragraph
+                                    </button>
+                                    <button type="button" data-value="bullets" class="format-btn px-3 py-2 rounded-xl text-xs font-medium border transition-all flex items-center justify-center gap-1.5">
+                                        <i data-lucide="list" class="w-3.5 h-3.5"></i> Bullets
+                                    </button>
+                                    <button type="button" data-value="takeaways" class="format-btn px-3 py-2 rounded-xl text-xs font-medium border transition-all flex items-center justify-center gap-1.5">
+                                        <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> Takeaways
+                                    </button>
+                                    <button type="button" data-value="tldr" class="format-btn px-3 py-2 rounded-xl text-xs font-medium border transition-all flex items-center justify-center gap-1.5">
+                                        <i data-lucide="zap" class="w-3.5 h-3.5"></i> TL;DR
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Tone Selector -->
+                            <div>
+                                <label class="block text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Writing Tone</label>
+                                <div class="grid grid-cols-2 gap-2" id="toneGroup">
+                                    <button type="button" data-value="professional" class="tone-btn active-pill px-3 py-2 rounded-xl text-xs font-medium border transition-all flex items-center justify-center gap-1.5">
+                                        <i data-lucide="briefcase" class="w-3.5 h-3.5"></i> Professional
+                                    </button>
+                                    <button type="button" data-value="casual" class="tone-btn px-3 py-2 rounded-xl text-xs font-medium border transition-all flex items-center justify-center gap-1.5">
+                                        <i data-lucide="smile" class="w-3.5 h-3.5"></i> Casual
+                                    </button>
+                                    <button type="button" data-value="simple" class="tone-btn px-3 py-2 rounded-xl text-xs font-medium border transition-all flex items-center justify-center gap-1.5">
+                                        <i data-lucide="baby" class="w-3.5 h-3.5"></i> Simple
+                                    </button>
+                                    <button type="button" data-value="academic" class="tone-btn px-3 py-2 rounded-xl text-xs font-medium border transition-all flex items-center justify-center gap-1.5">
+                                        <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> Academic
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Primary Action Button -->
+                        <button id="summarizeBtn" class="relative w-full py-3.5 sm:py-4 rounded-xl font-display font-bold text-base text-white bg-gradient-to-r from-indigo-600 via-cyan-500 to-violet-600 hover:brightness-110 active:scale-[0.99] transition-all shadow-lg animate-glow-pulse flex items-center justify-center gap-2.5 overflow-hidden group">
+                            <span class="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            <span>Summarize with AI</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- RIGHT COLUMN: AI Output & Analytics (5 cols on lg) -->
+                <section class="lg:col-span-5 flex flex-col gap-5 fade-up delay-200">
+                    <div class="glass-panel rounded-2xl p-4 sm:p-6 min-h-[480px] flex flex-col relative overflow-hidden">
+                        <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-violet-500 via-pink-500 to-cyan-400 opacity-75"></div>
+
+                        <!-- Output Header -->
+                        <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-200/70 dark:border-slate-800/80">
+                            <div class="flex items-center gap-2">
+                                <div class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#06b6d4] animate-pulse"></div>
+                                <h3 class="font-display font-semibold text-sm sm:text-base">AI Summary Output</h3>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="flex items-center gap-1.5">
+                                <button id="ttsBtn" disabled title="Read aloud" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-cyan-300 disabled:opacity-35 disabled:cursor-not-allowed transition-all">
+                                    <i data-lucide="volume-2" class="w-4 h-4" id="ttsIcon"></i>
+                                </button>
+                                <button id="copyBtn" disabled title="Copy summary" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-cyan-300 disabled:opacity-35 disabled:cursor-not-allowed transition-all">
+                                    <i data-lucide="copy" class="w-4 h-4"></i>
+                                </button>
+                                <button id="downloadBtn" disabled title="Download as .TXT" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-cyan-300 disabled:opacity-35 disabled:cursor-not-allowed transition-all">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                </button>
+                                <button id="resetAllBtn" disabled title="Reset output" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-rose-500/15 hover:text-rose-500 disabled:opacity-35 disabled:cursor-not-allowed transition-all">
+                                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Voice Playing Indicator -->
+                        <div id="voiceIndicator" class="hidden items-center justify-between px-3 py-2 mt-3 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-xs text-cyan-600 dark:text-cyan-300">
+                            <div class="flex items-center gap-2">
+                                <div class="flex items-end gap-0.5 h-5">
+                                    <span class="voice-bar" style="animation-delay: 0s;"></span>
+                                    <span class="voice-bar" style="animation-delay: 0.2s;"></span>
+                                    <span class="voice-bar" style="animation-delay: 0.4s;"></span>
+                                    <span class="voice-bar" style="animation-delay: 0.1s;"></span>
+                                </div>
+                                <span class="font-medium">Reading summary aloud...</span>
+                            </div>
+                            <button onclick="stopSpeech()" class="font-mono text-[11px] underline hover:text-white">Stop</button>
+                        </div>
+
+                        <!-- Output Content Body -->
+                        <div class="flex-1 flex flex-col justify-center py-5 relative">
+                            <!-- State 1: Idle Placeholder -->
+                            <div id="idleState" class="text-center py-10 px-4">
+                                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-200/70 dark:bg-slate-800/70 border border-slate-300/60 dark:border-slate-700/60 flex items-center justify-center animate-float">
+                                    <i data-lucide="brain-circuit" class="w-8 h-8 text-indigo-500 dark:text-cyan-400"></i>
+                                </div>
+                                <h4 class="font-display font-semibold text-base mb-1.5">Ready for Neural Processing</h4>
+                                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
+                                    Enter your text on the left, customize length, format & tone, then click <strong class="text-indigo-500 dark:text-cyan-300">Summarize</strong>.
+                                </p>
+                            </div>
+
+                            <!-- State 2: Processing / AI Orb Loader -->
+                            <div id="loadingState" class="hidden flex-col items-center justify-center py-12 gap-6">
+                                <div class="ai-orb flex items-center justify-center">
+                                    <i data-lucide="sparkles" class="w-8 h-8 text-white animate-pulse"></i>
+                                </div>
+                                <div class="text-center">
+                                    <p id="loadingStepText" class="font-mono text-xs sm:text-sm font-semibold text-indigo-600 dark:text-cyan-300 tracking-wide">
+                                        Tokenizing neural vectors...
+                                    </p>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Ranking key sentences via TF-IDF</p>
+                                </div>
+                            </div>
+
+                            <!-- State 3: Result Display -->
+                            <div id="resultState" class="hidden flex-col gap-5 h-full">
+                                <!-- Summary Text Area with Typewriter effect -->
+                                <div id="summaryOutput" class="text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-line font-normal overflow-y-auto max-h-[340px] pr-1"></div>
+
+                                <!-- Extracted Keywords -->
+                                <div id="keywordsSection" class="pt-4 border-t border-slate-200/70 dark:border-slate-800/80">
+                                    <div class="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                        <i data-lucide="hash" class="w-3.5 h-3.5 text-cyan-400"></i>
+                                        Top Extracted Concepts
+                                    </div>
+                                    <div id="keywordsContainer" class="flex flex-wrap gap-2"></div>
+                                </div>
+
+                                <!-- Compression Stats Cards -->
+                                <div class="grid grid-cols-3 gap-2.5 pt-2">
+                                    <div class="rounded-xl p-3 bg-indigo-500/10 border border-indigo-500/20 text-center">
+                                        <p class="text-[10px] font-mono uppercase text-slate-500 dark:text-slate-400">Reduced</p>
+                                        <p id="statReduction" class="font-display font-bold text-lg text-indigo-600 dark:text-indigo-300">0%</p>
+                                    </div>
+                                    <div class="rounded-xl p-3 bg-cyan-500/10 border border-cyan-500/20 text-center">
+                                        <p class="text-[10px] font-mono uppercase text-slate-500 dark:text-slate-400">Words</p>
+                                        <p id="statWords" class="font-display font-bold text-lg text-cyan-600 dark:text-cyan-300">0</p>
+                                    </div>
+                                    <div class="rounded-xl p-3 bg-violet-500/10 border border-violet-500/20 text-center">
+                                        <p class="text-[10px] font-mono uppercase text-slate-500 dark:text-slate-400">Time Saved</p>
+                                        <p id="statTimeSaved" class="font-display font-bold text-lg text-violet-600 dark:text-violet-300">0s</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="mt-auto border-t border-slate-200/60 dark:border-slate-800/60 py-4 text-center text-xs font-mono text-slate-500 dark:text-slate-400">
+            Built with <span class="text-pink-500">♥</span> using Neural TF-IDF Extractive Logic • All processing stays on your device
+        </footer>
+    </div>
+
+    <!-- History Sidebar Drawer -->
+    <div id="historyBackdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 hidden transition-opacity opacity-0"></div>
+    <aside id="historyDrawer" class="fixed top-0 right-0 h-full w-full max-w-md z-50 glass-panel border-l border-slate-200/60 dark:border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+        <div class="flex items-center justify-between p-5 border-b border-slate-200/70 dark:border-slate-800">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="history" class="w-5 h-5 text-indigo-500 dark:text-cyan-400"></i>
+                <h3 class="font-display font-bold text-lg">Summary History</h3>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="clearHistoryBtn" class="text-xs font-medium text-rose-500 hover:underline px-2 py-1">Clear all</button>
+                <button id="closeHistoryBtn" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+        <div id="historyList" class="flex-1 overflow-y-auto p-4 flex flex-col gap-3">
+            <!-- Populated dynamically via JS -->
+        </div>
+    </aside>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xl text-sm font-medium">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600" id="toastIcon"></i>
+            <span id="toastMessage">Copied to clipboard!</span>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. STATE & CONFIGURATION
+        ===================================================================== */
+        const state = {
+            format: 'paragraph',
+            tone: 'professional',
+            length: 2, // 1: Short, 2: Medium, 3: Detailed
+            currentSummary: '',
+            currentSource: '',
+            typingTimer: null,
+            isSpeaking: false,
+            history: JSON.parse(localStorage.getItem('neurosum_history') || '[]')
+        };
+
+        const SAMPLES = {
+            tech: `Artificial intelligence has transitioned from experimental research labs into the core infrastructure of modern global technology. In 2026, multimodal neural models can seamlessly process text, audio, video, and live sensor data in real time, enabling autonomous software agents that plan complex workflows with minimal human intervention. However, this rapid acceleration has sparked urgent debates around energy consumption, data center sustainability, and algorithmic transparency. Leading engineering teams are now prioritizing small, efficient, on-device models that run locally with ultra-low latency while protecting user privacy. By shifting computation from massive cloud clusters to edge processors inside laptops and smartphones, developers aim to democratize AI access and drastically reduce the carbon footprint of inference. Ultimately, the next decade of computing will not be defined solely by raw model size, but by how responsibly, securely, and intelligently these systems integrate into everyday human decision-making.`,
+            history: `The Industrial Revolution, which began in Great Britain in the late eighteenth century, fundamentally reshaped human civilization from an agrarian society into an urban, machine-driven economy. Innovations such as James Watt's improved steam engine, the spinning jenny, and mechanized power looms dramatically multiplied production capacity in textiles, iron, and coal mining. As factories multiplied along canals and newly constructed railway networks, millions of workers migrated from rural villages into rapidly expanding industrial cities. While this era unlocked unprecedented material wealth, scientific progress, and global trade, it also brought severe social challenges, including hazardous factory conditions, child labor, and urban pollution. Over time, labor movements, public health reforms, and universal education emerged to balance economic growth with human welfare, laying the institutional foundations for the modern interconnected world.`,
+            business: `Global enterprise software spending grew by 14.2% year-over-year in the fourth quarter, driven primarily by cybersecurity modernization, automated compliance tooling, and workflow orchestration platforms. Chief Information Officers are actively consolidating redundant vendor contracts in favor of unified suites that deliver measurable return on investment within six months. Meanwhile, hybrid work policies have stabilized across Fortune 500 companies, prompting sustained investment in asynchronous collaboration and real-time analytics dashboards. Analysts project that firms combining disciplined cost optimization with targeted AI automation will achieve 18% higher operating margins compared to peers relying on legacy manual processes. Going into the next fiscal year, boardrooms are shifting focus from speculative pilot programs to scalable, revenue-generating deployments backed by strict governance frameworks.`
+        };
+
+        const STOP_WORDS = new Set([
+            'a','about','above','after','again','against','all','am','an','and','any','are','as','at',
+            'be','because','been','before','being','below','between','both','but','by','can','could',
+            'did','do','does','doing','down','during','each','few','for','from','further','had','has',
+            'have','having','he','her','here','hers','herself','him','himself','his','how','i','if',
+            'in','into','is','it','its','itself','just','me','more','most','my','myself','no','nor',
+            'not','now','of','off','on','once','only','or','other','our','ours','ourselves','out',
+            'over','own','same','she','should','so','some','such','than','that','the','their','theirs',
+            'them','themselves','then','there','these','they','this','those','through','to','too',
+            'under','until','up','very','was','we','were','what','when','where','which','while','who',
+            'whom','why','will','with','would','you','your','yours','yourself','yourselves','also','into'
+        ]);
+
+        /* =====================================================================
+           2. DOM ELEMENTS & INITIALIZATION
+        ===================================================================== */
+        const el = {
+            inputText: document.getElementById('inputText'),
+            clearInputBtn: document.getElementById('clearInputBtn'),
+            charCount: document.getElementById('charCount'),
+            wordCount: document.getElementById('wordCount'),
+            readTime: document.getElementById('readTime'),
+            sentenceCountLabel: document.getElementById('sentenceCountLabel'),
+            lengthSlider: document.getElementById('lengthSlider'),
+            lengthLabel: document.getElementById('lengthLabel'),
+            summarizeBtn: document.getElementById('summarizeBtn'),
+            idleState: document.getElementById('idleState'),
+            loadingState: document.getElementById('loadingState'),
+            loadingStepText: document.getElementById('loadingStepText'),
+            resultState: document.getElementById('resultState'),
+            summaryOutput: document.getElementById('summaryOutput'),
+            keywordsContainer: document.getElementById('keywordsContainer'),
+            statReduction: document.getElementById('statReduction'),
+            statWords: document.getElementById('statWords'),
+            statTimeSaved: document.getElementById('statTimeSaved'),
+            copyBtn: document.getElementById('copyBtn'),
+            downloadBtn: document.getElementById('downloadBtn'),
+            ttsBtn: document.getElementById('ttsBtn'),
+            resetAllBtn: document.getElementById('resetAllBtn'),
+            voiceIndicator: document.getElementById('voiceIndicator'),
+            themeToggleBtn: document.getElementById('themeToggleBtn'),
+            openHistoryBtn: document.getElementById('openHistoryBtn'),
+            closeHistoryBtn: document.getElementById('closeHistoryBtn'),
+            clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+            historyBackdrop: document.getElementById('historyBackdrop'),
+            historyDrawer: document.getElementById('historyDrawer'),
+            historyList: document.getElementById('historyList'),
+            historyBadge: document.getElementById('historyBadge'),
+            toast: document.getElementById('toast'),
+            toastMessage: document.getElementById('toastMessage'),
+        };
+
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Style pill groups
+        function updatePillStyles() {
+            document.querySelectorAll('.format-btn').forEach(btn => {
+                const isActive = btn.dataset.value === state.format;
+                btn.className = `format-btn px-3 py-2 rounded-xl text-xs font-medium border transition-all flex items-center justify-center gap-1.5 ${
+                    isActive
+                        ? 'bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-500/25'
+                        : 'bg-white/60 dark:bg-slate-900/50 text-slate-600 dark:text-slate-300 border-slate-300/70 dark:border-slate-700/70 hover:border-indigo-400'
+                }`;
+            });
+            document.querySelectorAll('.tone-btn').forEach(btn => {
+                const isActive = btn.dataset.value === state.tone;
+                btn.className = `tone-btn px-3 py-2 rounded-xl text-xs font-medium border transition-all flex items-center justify-center gap-1.5 ${
+                    isActive
+                        ? 'bg-cyan-600 text-white border-cyan-500 shadow-md shadow-cyan-500/25'
+                        : 'bg-white/60 dark:bg-slate-900/50 text-slate-600 dark:text-slate-300 border-slate-300/70 dark:border-slate-700/70 hover:border-cyan-400'
+                }`;
+            });
+        }
+        updatePillStyles();
+        updateHistoryBadge();
+
+        /* =====================================================================
+           3. LIVE INPUT STATS & SAMPLE LOADERS
+        ===================================================================== */
+        function countWords(text) {
+            return text.trim() ? text.trim().split(/\s+/).length : 0;
+        }
+
+        function splitSentences(text) {
+            return text
+                .replace(/\n+/g, ' ')
+                .match(/[^.!?]+[.!?]+|[^.!?]+$/g)
+                ?.map(s => s.trim())
+                .filter(s => s.length > 12) || [];
+        }
+
+        function formatTime(seconds) {
+            if (seconds < 60) return `${seconds}s`;
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            return s > 0 ? `${m}m ${s}s` : `${m} min`;
+        }
+
+        function updateInputStats() {
+            const text = el.inputText.value;
+            const chars = text.length;
+            const words = countWords(text);
+            const sentences = splitSentences(text).length;
+            const seconds = Math.ceil((words / 220) * 60); // Avg reading speed 220 wpm
+
+            el.charCount.textContent = chars.toLocaleString();
+            el.wordCount.textContent = words.toLocaleString();
+            el.readTime.textContent = formatTime(seconds);
+            el.sentenceCountLabel.textContent = `${sentences} sentence${sentences === 1 ? '' : 's'}`;
+            el.clearInputBtn.classList.toggle('hidden', chars === 0);
+        }
+
+        el.inputText.addEventListener('input', updateInputStats);
+        el.clearInputBtn.addEventListener('click', () => {
+            el.inputText.value = '';
+            updateInputStats();
+            el.inputText.focus();
+        });
+
+        window.loadSample = function(type) {
+            el.inputText.value = SAMPLES[type];
+            updateInputStats();
+            showToast(`Loaded "${type.toUpperCase()}" sample text`);
+        };
+
+        /* =====================================================================
+           4. CONTROLS LISTENERS
+        ===================================================================== */
+        el.lengthSlider.addEventListener('input', (e) => {
+            state.length = Number(e.target.value);
+            const labels = {
+                1: 'Short (~20%)',
+                2: 'Medium (~35%)',
+                3: 'Detailed (~55%)'
+            };
+            el.lengthLabel.textContent = labels[state.length];
+        });
+
+        document.querySelectorAll('.format-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.format = btn.dataset.value;
+                updatePillStyles();
+            });
+        });
+
+        document.querySelectorAll('.tone-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.tone = btn.dataset.value;
+                updatePillStyles();
+            });
+        });
+
+        // Keyboard shortcut Ctrl/Cmd + Enter
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                el.summarizeBtn.click();
+            }
+        });
+
+        /* =====================================================================
+           5. SMART EXTRACTIVE SUMMARIZATION ENGINE (TF-IDF + Heuristic)
+        ===================================================================== */
+        function summarizeText(text, lengthLevel, format, tone) {
+            const sentences = splitSentences(text);
+            if (sentences.length === 0) {
+                return { summary: text.trim(), keywords: [] };
+            }
+
+            // 1. Word frequency analysis
+            const wordFreq = {};
+            const tokens = text.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/);
+            tokens.forEach(w => {
+                if (w.length > 2 && !STOP_WORDS.has(w)) {
+                    wordFreq[w] = (wordFreq[w] || 0) + 1;
+                }
+            });
+
+            // Max frequency for normalization
+            const maxFreq = Math.max(...Object.values(wordFreq), 1);
+            Object.keys(wordFreq).forEach(k => wordFreq[k] /= maxFreq);
+
+            // Top keywords
+            const keywords = Object.entries(wordFreq)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 6)
+                .map(([word]) => word);
+
+            // 2. Score each sentence
+            const scored = sentences.map((sentence, idx) => {
+                const words = sentence.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/);
+                let score = 0;
+                let meaningfulCount = 0;
+
+                words.forEach(w => {
+                    if (wordFreq[w]) {
+                        score += wordFreq[w];
+                        meaningfulCount++;
+                    }
+                });
+
+                // Normalize by meaningful words to avoid bias solely toward huge sentences
+                if (meaningfulCount > 0) {
+                    score = score / Math.sqrt(meaningfulCount);
+                }
+
+                // Positional boost: first & last sentences often carry thesis/conclusion
+                if (idx === 0) score *= 1.35;
+                else if (idx === sentences.length - 1) score *= 1.15;
+
+                // Numeric/data boost (contains percentages, years, stats)
+                if (/\d+%|\b(19|20)\d{2}\b|\$\d+/.test(sentence)) {
+                    score *= 1.18;
+                }
+
+                return { sentence, idx, score };
+            });
+
+            // 3. Determine how many sentences to keep
+            const ratioMap = { 1: 0.25, 2: 0.42, 3: 0.65 };
+            const targetCount = Math.max(
+                format === 'tldr' ? 1 : 1,
+                Math.min(sentences.length, Math.round(sentences.length * ratioMap[lengthLevel]))
+            );
+
+            // Pick top sentences and restore original reading order
+            const topSentences = scored
+                .sort((a, b) => b.score - a.score)
+                .slice(0, format === 'tldr' ? Math.min(2, targetCount) : targetCount)
+                .sort((a, b) => a.idx - b.idx)
+                .map(item => item.sentence);
+
+            // 4. Apply Tone transformation prefix/phrasing
+            let intro = '';
+            if (tone === 'casual') intro = "Here's the quick scoop: ";
+            else if (tone === 'simple') intro = "In simple terms: ";
+            else if (tone === 'academic') intro = "Synthesis of primary arguments: ";
+
+            // 5. Apply Format
+            let formatted = '';
+            if (format === 'bullets') {
+                formatted = (intro ? intro + '\n\n' : '') + topSentences.map(s => `• ${s}`).join('\n');
+            } else if (format === 'takeaways') {
+                formatted = (intro ? intro + '\n\n' : '') + topSentences.map((s, i) => `${i + 1}. Key Insight: ${s}`).join('\n\n');
+            } else if (format === 'tldr') {
+                formatted = `TL;DR — ${intro}${topSentences.join(' ')}`;
+            } else {
+                formatted = `${intro}${topSentences.join(' ')}`;
+            }
+
+            return { summary: formatted, keywords };
+        }
+
+        /* =====================================================================
+           6. SUMMARIZE WORKFLOW & TYPEWRITER ANIMATION
+        ===================================================================== */
+        el.summarizeBtn.addEventListener('click', () => {
+            const rawText = el.inputText.value.trim();
+            if (!rawText || countWords(rawText) < 10) {
+                showToast('Please enter at least 10 words to summarize.', true);
+                el.inputText.focus();
+                return;
+            }
+
+            stopSpeech();
+            clearInterval(state.typingTimer);
+
+            // Switch to Loading State
+            el.idleState.classList.add('hidden');
+            el.resultState.classList.add('hidden');
+            el.loadingState.classList.remove('hidden');
+            el.loadingState.classList.add('flex');
+            el.summarizeBtn.disabled = true;
+
+            const steps = [
+                'Tokenizing neural vectors...',
+                'Scoring sentence centrality via TF-IDF...',
+                'Extracting high-signal concepts...',
+                'Synthesizing final summary...'
+            ];
+            let stepIdx = 0;
+            el.loadingStepText.textContent = steps[0];
+            const stepInterval = setInterval(() => {
+                stepIdx = (stepIdx + 1) % steps.length;
+                el.loadingStepText.textContent = steps[stepIdx];
+            }, 340);
+
+            setTimeout(() => {
+                clearInterval(stepInterval);
+                const result = summarizeText(rawText, state.length, state.format, state.tone);
+                state.currentSummary = result.summary;
+                state.currentSource = rawText;
+
+                // Calculate Stats
+                const origWords = countWords(rawText);
+                const sumWords = countWords(result.summary);
+                const reduction = Math.max(0, Math.round(((origWords - sumWords) / origWords) * 100));
+                const origSec = Math.ceil((origWords / 220) * 60);
+                const sumSec = Math.ceil((sumWords / 220) * 60);
+                const savedSec = Math.max(0, origSec - sumSec);
+
+                el.statReduction.textContent = `${reduction}%`;
+                el.statWords.textContent = `${sumWords}`;
+                el.statTimeSaved.textContent = formatTime(savedSec);
+
+                // Render keyword badges
+                el.keywordsContainer.innerHTML = '';
+                result.keywords.forEach((kw, idx) => {
+                    const pill = document.createElement('span');
+                    pill.className = 'px-2.5 py-1 rounded-full text-xs font-mono font-medium bg-gradient-to-r from-indigo-500/15 to-cyan-500/15 border border-cyan-500/25 text-indigo-700 dark:text-cyan-300 fade-up';
+                    pill.style.animationDelay = `${idx * 0.08}s`;
+                    pill.textContent = `#${kw}`;
+                    el.keywordsContainer.appendChild(pill);
+                });
+
+                // Show Result Container
+                el.loadingState.classList.add('hidden');
+                el.loadingState.classList.remove('flex');
+                el.resultState.classList.remove('hidden');
+                el.resultState.classList.add('flex');
+                el.summarizeBtn.disabled = false;
+
+                // Enable action buttons
+                [el.copyBtn, el.downloadBtn, el.ttsBtn, el.resetAllBtn].forEach(b => b.disabled = false);
+
+                // Stream Typewriter effect
+                streamText(result.summary);
+
+                // Save to History
+                saveToHistory({
+                    id: Date.now(),
+                    date: new Date().toLocaleString(),
+                    format: state.format,
+                    tone: state.tone,
+                    reduction,
+                    preview: rawText.slice(0, 85) + (rawText.length > 85 ? '...' : ''),
+                    source: rawText,
+                    summary: result.summary,
+                    keywords: result.keywords
+                });
+            }, 1350);
+        });
+
+        function streamText(text) {
+            el.summaryOutput.textContent = '';
+            el.summaryOutput.classList.add('typing-cursor');
+            let i = 0;
+            const speed = text.length > 400 ? 6 : 12;
+
+            state.typingTimer = setInterval(() => {
+                if (i < text.length) {
+                    el.summaryOutput.textContent += text.charAt(i);
+                    i++;
+                    el.summaryOutput.scrollTop = el.summaryOutput.scrollHeight;
+                } else {
+                    clearInterval(state.typingTimer);
+                    el.summaryOutput.classList.remove('typing-cursor');
+                }
+            }, speed);
+        }
+
+        /* =====================================================================
+           7. OUTPUT ACTIONS (Copy, Download, TTS, Reset)
+        ===================================================================== */
+        el.copyBtn.addEventListener('click', () => {
+            if (!state.currentSummary) return;
+            const temp = document.createElement('textarea');
+            temp.value = state.currentSummary;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Summary copied to clipboard!');
+        });
+
+        el.downloadBtn.addEventListener('click', () => {
+            if (!state.currentSummary) return;
+            const blob = new Blob([state.currentSummary], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `NeuroSum_Summary_${Date.now()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Downloaded .TXT file!');
+        });
+
+        el.ttsBtn.addEventListener('click', () => {
+            if (!('speechSynthesis' in window)) {
+                showToast('Text-to-Speech not supported in this browser.', true);
+                return;
+            }
+            if (state.isSpeaking) {
+                stopSpeech();
+                return;
+            }
+            const utterance = new SpeechSynthesisUtterance(state.currentSummary);
+            utterance.rate = 1;
+            utterance.pitch = 1;
+            utterance.onend = () => stopSpeech();
+            utterance.onerror = () => stopSpeech();
+
+            window.speechSynthesis.speak(utterance);
+            state.isSpeaking = true;
+            el.voiceIndicator.classList.remove('hidden');
+            el.voiceIndicator.classList.add('flex');
+        });
+
+        window.stopSpeech = function() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            state.isSpeaking = false;
+            el.voiceIndicator.classList.add('hidden');
+            el.voiceIndicator.classList.remove('flex');
+        };
+
+        el.resetAllBtn.addEventListener('click', () => {
+            stopSpeech();
+            clearInterval(state.typingTimer);
+            state.currentSummary = '';
+            el.resultState.classList.add('hidden');
+            el.resultState.classList.remove('flex');
+            el.idleState.classList.remove('hidden');
+            [el.copyBtn, el.downloadBtn, el.ttsBtn, el.resetAllBtn].forEach(b => b.disabled = true);
+            showToast('Output cleared');
+        });
+
+        /* =====================================================================
+           8. HISTORY DRAWER (localStorage)
+        ===================================================================== */
+        function saveToHistory(entry) {
+            state.history.unshift(entry);
+            if (state.history.length > 20) state.history.pop();
+            localStorage.setItem('neurosum_history', JSON.stringify(state.history));
+            updateHistoryBadge();
+        }
+
+        function updateHistoryBadge() {
+            if (state.history.length > 0) {
+                el.historyBadge.textContent = state.history.length;
+                el.historyBadge.classList.remove('hidden');
+            } else {
+                el.historyBadge.classList.add('hidden');
+            }
+        }
+
+        function renderHistory() {
+            el.historyList.innerHTML = '';
+            if (state.history.length === 0) {
+                el.historyList.innerHTML = `
+                    <div class="text-center py-16 text-slate-500 dark:text-slate-400">
+                        <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-3 opacity-40"></i>
+                        <p class="text-sm font-medium">No summaries yet</p>
+                        <p class="text-xs mt-1">Your past summaries will appear here.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            state.history.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'p-4 rounded-xl bg-white/60 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-cyan-500/50 transition-all cursor-pointer group';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400 mb-1.5">
+                        <span>${item.date}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-cyan-300">-${item.reduction}%</span>
+                    </div>
+                    <p class="text-xs text-slate-700 dark:text-slate-200 line-clamp-2 leading-relaxed mb-2.5">${item.preview}</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800">${item.format} • ${item.tone}</span>
+                        <button class="delete-item text-rose-500 opacity-70 hover:opacity-100 p-1" title="Delete">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+
+                card.querySelector('.delete-item').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    state.history = state.history.filter(h => h.id !== item.id);
+                    localStorage.setItem('neurosum_history', JSON.stringify(state.history));
+                    updateHistoryBadge();
+                    renderHistory();
+                });
+
+                card.addEventListener('click', () => {
+                    el.inputText.value = item.source;
+                    updateInputStats();
+                    state.currentSummary = item.summary;
+                    el.summaryOutput.textContent = item.summary;
+                    el.statReduction.textContent = `${item.reduction}%`;
+                    el.statWords.textContent = countWords(item.summary);
+                    el.idleState.classList.add('hidden');
+                    el.loadingState.classList.add('hidden');
+                    el.resultState.classList.remove('hidden');
+                    el.resultState.classList.add('flex');
+                    [el.copyBtn, el.downloadBtn, el.ttsBtn, el.resetAllBtn].forEach(b => b.disabled = false);
+                    toggleHistoryDrawer(false);
+                    showToast('Restored from history');
+                });
+
+                el.historyList.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function toggleHistoryDrawer(open) {
+            if (open) {
+                renderHistory();
+                el.historyBackdrop.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    el.historyBackdrop.classList.remove('opacity-0');
+                    el.historyDrawer.classList.remove('translate-x-full');
+                });
+            } else {
+                el.historyBackdrop.classList.add('opacity-0');
+                el.historyDrawer.classList.add('translate-x-full');
+                setTimeout(() => el.historyBackdrop.classList.add('hidden'), 300);
+            }
+        }
+
+        el.openHistoryBtn.addEventListener('click', () => toggleHistoryDrawer(true));
+        el.closeHistoryBtn.addEventListener('click', () => toggleHistoryDrawer(false));
+        el.historyBackdrop.addEventListener('click', () => toggleHistoryDrawer(false));
+        el.clearHistoryBtn.addEventListener('click', () => {
+            state.history = [];
+            localStorage.removeItem('neurosum_history');
+            updateHistoryBadge();
+            renderHistory();
+            showToast('History cleared');
+        });
+
+        /* =====================================================================
+           9. THEME TOGGLE & TOAST NOTIFICATION
+        ===================================================================== */
+        el.themeToggleBtn.addEventListener('click', () => {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            localStorage.setItem('neurosum_theme', isDark ? 'dark' : 'light');
+        });
+
+        if (localStorage.getItem('neurosum_theme') === 'light') {
+            document.documentElement.classList.remove('dark');
+        }
+
+        let toastTimeout;
+        function showToast(msg, isError = false) {
+            clearTimeout(toastTimeout);
+            el.toastMessage.textContent = msg;
+            el.toast.classList.remove('opacity-0', 'translate-y-4');
+            toastTimeout = setTimeout(() => {
+                el.toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+
+        /* =====================================================================
+           10. ANIMATED HTML5 NEURAL NETWORK PARTICLE CANVAS
+        ===================================================================== */
+        const canvas = document.getElementById('neuralCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationFrameId;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(85, Math.floor((canvas.width * canvas.height) / 16000));
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.55,
+                    vy: (Math.random() - 0.5) * 0.55,
+                    r: Math.random() * 2.2 + 1
+                });
+            }
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const isDark = document.documentElement.classList.contains('dark');
+            const dotColor = isDark ? 'rgba(6, 182, 212, 0.55)' : 'rgba(99, 102, 241, 0.45)';
+            const lineBase = isDark ? '99, 102, 241' : '79, 70, 229';
+
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = dotColor;
+                ctx.fill();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    if (dist < 140) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.strokeStyle = `rgba(${lineBase}, ${(1 - dist / 140) * 0.22})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            }
+            animationFrameId = requestAnimationFrame(animateCanvas);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function() {
+            resizeCanvas();
+            animateCanvas();
+        };
+    </script>
+</body>
+</html>
